@@ -82,29 +82,71 @@
   @keyframes frameA { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @keyframes frameB { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .cat-day .tail.tail-a { animation: none; opacity: 1; } .cat-day .tail.tail-b { display: none; } }
+
+  .wrap { max-width: 900px; }
+  .chart { height: 320px; margin: 8px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+  .chart.tall { height: 520px; }
+  .recs li { margin-bottom: 8px; }
+  .code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 13px; line-height: 1.5; color: var(--text); }
+  h2 + p { color: var(--muted); }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
 <body>
 <button id="themeToggle" class="theme-toggle" aria-label="Switch light or dark theme">☀️</button>
 <div class="wrap">
   <a class="back" href="../index.html">← Back to portfolio</a>
   <h1>Superstore Global Sales: EDA</h1>
-  <div class="tags"><span>MySQL</span><span>Excel</span></div>
-  <p class="summary">An exploratory analysis of global retail sales that turned SQL findings into a stakeholder report.</p>
+  <div class="tags"><span>MySQL</span><span>Excel</span><span>Google Sheets</span></div>
+  <p class="summary">An executive-level analysis of 51,290 orders from a global retail superstore (2011–2014), built to answer board questions on revenue, profit, discounting, regions, products and customers.</p>
 
   <div class="stat">
-    <div><strong>51,290</strong><span>rows of global retail data</span></div>
-    <div><strong>$627K</strong><span>profit lost to discount-driven sales</span></div>
-    <div><strong>36%</strong><span>margin in APAC, the highest region</span></div>
+    <div><strong>$7.84M</strong><span>total revenue</span></div>
+    <div><strong>$1.47M</strong><span>total profit</span></div>
+    <div><strong>18.74%</strong><span>overall margin</span></div>
+    <div><strong>−$627K</strong><span>profit lost on high-discount orders</span></div>
   </div>
 
-  <h2>What I did</h2>
-  <ul>
-    <li>Analysed 51,290 rows of global retail data across 8 structured SQL queries.</li>
-    <li>Identified $627K in profit lost to discount-driven sales.</li>
-    <li>Found APAC to be the highest-margin region, at 36%.</li>
-    <li>Delivered a colour-coded Excel findings report with 5 strategic business recommendations for stakeholder review.</li>
-  </ul>
+  <h2>Critical finding: discounts above 20% lose money</h2>
+  <p>Every discount band above 20% is loss-making. The 6,961 orders discounted over 40% ran at a −96.52% margin and lost $627,411.</p>
+  <div class="chart" id="chBands"></div>
+
+  <h2>Profitable growth, 2011–2014</h2>
+  <p>Revenue grew 94% ($1.38M → $2.67M) and profit grew 102% ($248K → $504K), while margin held steady at 18–19%.</p>
+  <div class="chart" id="chYears"></div>
+
+  <h2>Regions: margin falls as discount rises</h2>
+  <p>North Asia leads at 36.47% with a 5% average discount. Southeast Asia trails at 3.35% despite a 27% average discount.</p>
+  <div class="chart tall" id="chRegions"></div>
+
+  <h2>Sub-categories: stars and the one liability</h2>
+  <p>Appliances, Copiers and Phones lead. Tables is the only loss-making sub-category, at −22.09% with a 29% average discount.</p>
+  <div class="chart tall" id="chSubs"></div>
+
+  <h2>Recommendations</h2>
+  <ol class="recs">
+    <li><strong>Cap discounts at 20%</strong>, with approval required above that level.</li>
+    <li><strong>Review Tables pricing</strong>: stop discounting it or consider discontinuing it.</li>
+    <li><strong>Fix discounting in Central US and Southeast Asia</strong>, the weakest high-discount regions.</li>
+    <li><strong>Promote high-margin products</strong>: Appliances, Copiers and Phones.</li>
+    <li><strong>Keep the current growth strategy</strong> while applying discount discipline.</li>
+  </ol>
+
+  <h2>How I did it</h2>
+  <p>Eight SQL queries in MySQL, each answering one executive question, with results written up in a colour-coded Excel findings report. This is the discount-band query behind the critical finding:</p>
+  <pre class="code"><code>SELECT
+    CASE WHEN discount &gt; 0 AND discount &lt;= 0.20 THEN 'Low'
+         WHEN discount &gt; 0.20 AND discount &lt;= 0.40 THEN 'Medium'
+         WHEN discount &gt; 0.40 THEN 'High'
+         ELSE 'No Discount' END AS discount_band,
+    ROUND(SUM(sales), 2)  AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    COUNT(order_id)       AS total_orders,
+    ROUND(SUM(profit) / SUM(sales) * 100, 2) AS profit_margin,
+    ROUND(AVG(discount), 2) AS avg_discount
+FROM superstore_orders
+GROUP BY discount_band
+ORDER BY profit_margin DESC;</code></pre>
 
   <h2>Links</h2>
   <p class="links"><a href="https://github.com/Star-P1atinum/SUPERSTORE-GLOBAL-SALES---EXPLORATORY-DATA-ANALYSIS" target="_blank">GitHub repository →</a></p>
@@ -155,6 +197,51 @@
       }
     });
   })();
+</script>
+
+<script>
+  var SS = {"years": ["2011", "2012", "2013", "2014"], "ysales": [1378859, 1682274, 2108044, 2669746], "yprofit": [248941, 307415, 408513, 504166], "ymargin": [18.05, 18.27, 19.38, 18.88], "bands": ["No Discount", "Low (0\u201320%)", "Medium (20\u201340%)", "High (>40%)"], "bmargin": [41.37, 23.73, -25.09, -96.52], "bprofit": [1770695, 513022, -187271, -627411], "regions": ["North Asia (APAC)", "Canada", "Central Asia (APAC)", "West (US)", "East (US)", "North (LATAM)", "North (EU)", "South (US)", "Central (EU)", "Oceania (APAC)", "South (EU)", "Africa", "Caribbean (LATAM)", "Central (US)", "Central (LATAM)", "EMEA", "South (LATAM)", "Southeast Asia (APAC)"], "rmargin": [36.47, 35.4, 33.99, 25.55, 24.95, 24.7, 24.5, 21.96, 20.25, 19.44, 17.96, 16.51, 13.75, 13.19, 12.71, 7.62, 6.19, 3.35], "rdisc": [5, 0, 7, 11, 15, 6, 14, 15, 9, 15, 10, 16, 14, 24, 15, 20, 18, 27], "subs": ["Appliances", "Copiers", "Phones", "Paper", "Accessories", "Binders", "Labels", "Bookcases", "Envelopes", "Art", "Chairs", "Machines", "Fasteners", "Furnishings", "Storage", "Supplies", "Tables"], "smargin": [37.47, 33.01, 24.88, 24.23, 22.73, 20.93, 20.44, 19.94, 17.32, 15.62, 15.29, 14.18, 13.84, 12.44, 11.87, 10.75, -22.09]};
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function drawCharts() {
+    if (!window.Highcharts) return;
+    var text = cssv('--text'), muted = cssv('--muted'), border = cssv('--border'), accent = cssv('--accent');
+    var good = '#22c55e', bad = '#ef4444';
+    Highcharts.setOptions({ chart: { backgroundColor: 'transparent', style: { fontFamily: cssv('--font') } },
+      title: { text: null }, credits: { enabled: false }, exporting: { enabled: false },
+      legend: { itemStyle: { color: text } },
+      xAxis: { labels: { style: { color: muted } }, lineColor: border, tickColor: border },
+      yAxis: { labels: { style: { color: muted } }, gridLineColor: border, title: { style: { color: muted } } },
+      tooltip: { backgroundColor: cssv('--surface'), style: { color: text }, borderColor: border } });
+    Highcharts.chart('chBands', { chart: { type: 'column' },
+      xAxis: { categories: SS.bands },
+      yAxis: { title: { text: 'Profit margin %' }, plotLines: [{ value: 0, color: muted, width: 1 }] },
+      legend: { enabled: false },
+      tooltip: { valueSuffix: '%' },
+      plotOptions: { column: { borderWidth: 0, borderRadius: 4, dataLabels: { enabled: true, format: '{y}%', style: { color: text, textOutline: 'none' } } } },
+      series: [{ name: 'Margin', data: SS.bmargin.map(function (v) { return { y: v, color: v < 0 ? bad : good }; }) }] });
+    Highcharts.chart('chYears', { xAxis: { categories: SS.years },
+      yAxis: [{ title: { text: 'USD' } }, { title: { text: 'Margin %' }, opposite: true, min: 0, max: 25 }],
+      tooltip: { shared: true },
+      plotOptions: { column: { borderWidth: 0, borderRadius: 4 } },
+      series: [
+        { type: 'column', name: 'Sales', data: SS.ysales, color: accent, tooltip: { valuePrefix: '$' } },
+        { type: 'column', name: 'Profit', data: SS.yprofit, color: good, tooltip: { valuePrefix: '$' } },
+        { type: 'line', name: 'Margin %', yAxis: 1, data: SS.ymargin, color: '#f59e0b', tooltip: { valueSuffix: '%' } } ] });
+    Highcharts.chart('chRegions', { chart: { type: 'bar' },
+      xAxis: { categories: SS.regions },
+      yAxis: { title: { text: '%' } },
+      tooltip: { shared: true, valueSuffix: '%' },
+      plotOptions: { bar: { borderWidth: 0, borderRadius: 3, groupPadding: 0.12 } },
+      series: [{ name: 'Profit margin', data: SS.rmargin, color: accent }, { name: 'Avg discount', data: SS.rdisc, color: bad }] });
+    Highcharts.chart('chSubs', { chart: { type: 'bar' },
+      xAxis: { categories: SS.subs },
+      yAxis: { title: { text: 'Profit margin %' }, plotLines: [{ value: 0, color: muted, width: 1 }] },
+      legend: { enabled: false }, tooltip: { valueSuffix: '%' },
+      plotOptions: { bar: { borderWidth: 0, borderRadius: 3, dataLabels: { enabled: true, format: '{y}%', style: { color: text, textOutline: 'none', fontWeight: 'normal' } } } },
+      series: [{ name: 'Margin', data: SS.smargin.map(function (v, i) { return { y: v, color: v < 0 ? bad : (i < 3 ? good : accent) }; }) }] });
+  }
+  drawCharts();
+  document.getElementById('themeToggle').addEventListener('click', function () { setTimeout(drawCharts, 50); });
 </script>
 </body>
 </html>
