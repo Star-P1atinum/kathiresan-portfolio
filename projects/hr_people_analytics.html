@@ -82,34 +82,120 @@
   @keyframes frameA { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @keyframes frameB { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .cat-day .tail.tail-a { animation: none; opacity: 1; } .cat-day .tail.tail-b { display: none; } }
+
+  .wrap { max-width: 900px; }
+  .chart { height: 320px; margin: 8px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+  .chart.tall { height: 520px; }
+  .recs li { margin-bottom: 8px; }
+  .code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 13px; line-height: 1.5; color: var(--text); }
+  h2 + p { color: var(--muted); }
+
+  .chart.short { height: 220px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; }
+  .dq { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .dq div { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid #f59e0b; border-radius: 10px; padding: 12px 14px; }
+  .dq strong { display: block; font-size: 20px; }
+  .dq span { font-size: 13px; color: var(--muted); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 12px; }
+  .tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .tbl th { color: var(--muted); font-weight: 600; }
+  .tbl .bad { color: #ef4444; font-weight: 600; } .tbl .ok { color: #22c55e; font-weight: 600; }
+  .btn-code { display: inline-block; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 8px 0 14px; }
+  .gallery figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .gallery img { width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
+  .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
 <body>
 <button id="themeToggle" class="theme-toggle" aria-label="Switch light or dark theme">☀️</button>
 <div class="wrap">
   <a class="back" href="../index.html">← Back to portfolio</a>
-  <h1>HR People Analytics: Attrition</h1>
+  <h1>HR People Analytics: Employee Attrition</h1>
   <div class="tags"><span>MySQL</span><span>Python</span><span>Looker Studio</span></div>
-  <p class="summary">A data quality review and attrition analysis of employee records, ending in an interactive dashboard.</p>
+  <p class="summary">An end-to-end analysis of 1,470 employee records from the IBM HR Analytics dataset, answering one question: why are employees leaving, and who is most at risk?</p>
 
   <div class="stat">
-    <div><strong>1,470</strong><span>employee records</span></div>
-    <div><strong>12</strong><span>SQL data quality sections</span></div>
-    <div><strong>5</strong><span>business questions visualised</span></div>
+    <div><strong>16.12%</strong><span>overall attrition (237 of 1,470)</span></div>
+    <div><strong>39.76%</strong><span>Sales Representatives leaving</span></div>
+    <div><strong>3×</strong><span>higher attrition with overtime</span></div>
+    <div><strong>30%</strong><span>lower average income among leavers</span></div>
   </div>
 
-  <h2>What I did</h2>
-  <ul>
-    <li>Ran a 12-section SQL data quality exploration covering null checks, range validation, consistency checks, and constant column identification across all key fields.</li>
-    <li>Built a Python EDA notebook with visualisations that answer 5 business questions.</li>
-    <li>Deployed an interactive Looker Studio dashboard with a live Department filter.</li>
-  </ul>
+  <h2>Live dashboard</h2>
+  <p>An interactive Looker Studio dashboard with six charts and a Department filter, built for HR leadership.</p>
+  <p class="links"><a class="btn-code" href="https://lookerstudio.google.com/reporting/8bbcbd77-d7c5-4005-b396-5d2cd52b7c80" target="_blank">Open the live dashboard →</a></p>
+
+  <h2>Who is most at risk</h2>
+  <p>A <strong>Sales Representative or Laboratory Technician</strong> who <strong>works overtime</strong>, has a <strong>low monthly income</strong> and rates <strong>work-life balance as poor</strong> is the most likely employee to leave.</p>
+
+  <h2>Job role is the biggest single signal</h2>
+  <p>Sales Representatives leave at 39.76%, nearly 2.5 times the company average. Research Directors leave at only 2.50%.</p>
+  <div class="chart tall" id="chRoles"></div>
+
+  <div class="two">
+    <div>
+      <h2>Overtime</h2>
+      <p>30.53% with overtime vs 10.44% without.</p>
+      <div class="chart" id="chOT"></div>
+    </div>
+    <div>
+      <h2>Department</h2>
+      <p>Sales and HR lead; R&amp;D is lowest.</p>
+      <div class="chart" id="chDept"></div>
+    </div>
+  </div>
+
+  <h2>Work-life balance</h2>
+  <p>Employees who rate their work-life balance as "Bad" leave at 31.25%, almost double the average.</p>
+  <div class="chart" id="chWLB"></div>
+
+  <h2>Pay and experience</h2>
+  <div class="dq">
+    <div><strong>4,787 vs 6,832</strong><span>average monthly income, leavers vs stayers</span></div>
+    <div><strong>8.24 vs 11.86 yrs</strong><span>total working experience, leavers vs stayers</span></div>
+    <div><strong>5.13 vs 7.37 yrs</strong><span>years at the company, leavers vs stayers</span></div>
+  </div>
+
+  <h2>Python EDA notebook</h2>
+  <p>Five business questions answered in a Pandas, Matplotlib and Seaborn notebook. Click a chart to open it full size.</p>
+  <div class="gallery">
+    <figure><a href="images/hr_bq1_attrition_rate.png" target="_blank"><img src="images/hr_bq1_attrition_rate.png" alt="Overall attrition rate" loading="lazy"></a><figcaption>Overall attrition rate</figcaption></figure>
+    <figure><a href="images/hr_bq2_attrition_by_department.png" target="_blank"><img src="images/hr_bq2_attrition_by_department.png" alt="Attrition by department" loading="lazy"></a><figcaption>Attrition by department</figcaption></figure>
+    <figure><a href="images/hr_bq2_attrition_by_jobrole.png" target="_blank"><img src="images/hr_bq2_attrition_by_jobrole.png" alt="Attrition by job role" loading="lazy"></a><figcaption>Attrition by job role</figcaption></figure>
+    <figure><a href="images/hr_bq3_attrition_by_overtime.png" target="_blank"><img src="images/hr_bq3_attrition_by_overtime.png" alt="Overtime vs attrition" loading="lazy"></a><figcaption>Overtime vs attrition</figcaption></figure>
+    <figure><a href="images/hr_bq4_income_vs_attrition.png" target="_blank"><img src="images/hr_bq4_income_vs_attrition.png" alt="Monthly income vs attrition" loading="lazy"></a><figcaption>Monthly income vs attrition</figcaption></figure>
+    <figure><a href="images/hr_bq5_high_risk_profile.png" target="_blank"><img src="images/hr_bq5_high_risk_profile.png" alt="High-risk profile" loading="lazy"></a><figcaption>High-risk profile</figcaption></figure>
+  </div>
+  <p class="links"><a class="btn-code" href="https://github.com/Star-P1atinum/hr-people-analytics/blob/main/hr_eda.ipynb" target="_blank">View the notebook on GitHub →</a></p>
+
+  <h2>Data quality first</h2>
+  <p>Before analysis I ran a 12-section SQL data quality review: null checks, range validation, logical consistency (years at company vs total working years) and constant-column detection.</p>
+  <div class="dq">
+    <div><strong>0</strong><span>null values in key columns</span></div>
+    <div><strong>0</strong><span>duplicate records</span></div>
+    <div><strong>All valid</strong><span>numeric fields within range</span></div>
+    <div><strong>3 removed</strong><span>constant columns: EmployeeCount, Over18, StandardHours</span></div>
+  </div>
+
+  <h2>Recommendations</h2>
+  <ol class="recs">
+    <li><strong>Prioritise retention for Sales Representatives and Laboratory Technicians.</strong></li>
+    <li><strong>Review overtime load</strong>, the clearest controllable driver of attrition.</li>
+    <li><strong>Check pay competitiveness</strong> in lower-paid roles.</li>
+    <li><strong>Act on poor work-life balance ratings</strong> as an early warning sign.</li>
+  </ol>
+
+  <h2>How I did it</h2>
+  <p>SQL exploration and data quality checks in MySQL, a Python EDA notebook (Pandas, Matplotlib, Seaborn) answering five business questions, and a Looker Studio dashboard connected to the cleaned data.</p>
+  <p class="links"><a class="btn-code" href="https://github.com/Star-P1atinum/hr-people-analytics" target="_blank">View the full SQL and notebook on GitHub →</a></p>
 
   <h2>Links</h2>
-  <p class="links">
-    <a href="https://github.com/Star-P1atinum/hr-people-analytics" target="_blank">GitHub repository →</a>
-    <a href="https://lookerstudio.google.com/reporting/8bbcbd77-d7c5-4005-b396-5d2cd52b7c80" target="_blank">Live dashboard →</a>
-  </p>
+  <p class="links"><a href="https://github.com/Star-P1atinum/hr-people-analytics" target="_blank">GitHub repository →</a> <a href="https://lookerstudio.google.com/reporting/8bbcbd77-d7c5-4005-b396-5d2cd52b7c80" target="_blank">Live dashboard →</a></p>
 <div class="cat-zone" aria-hidden="true">
   <svg class="cat-day" viewBox="0 0 51 62" width="128" height="156" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><g class="pixel-body"><rect x="6" y="0" width="2" height="1"/><rect x="32" y="0" width="1" height="1"/><rect x="6" y="1" width="4" height="1"/><rect x="30" y="1" width="3" height="1"/><rect x="6" y="2" width="5" height="1"/><rect x="29" y="2" width="4" height="1"/><rect x="6" y="3" width="6" height="1"/><rect x="29" y="3" width="4" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="9" y="4" width="3" height="1"/><rect x="27" y="4" width="4" height="1"/><rect x="32" y="4" width="1" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="9" y="5" width="5" height="1"/><rect x="26" y="5" width="5" height="1"/><rect x="32" y="5" width="1" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="10" y="6" width="5" height="1"/><rect x="25" y="6" width="6" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="10" y="7" width="5" height="1"/><rect x="16" y="7" width="8" height="1"/><rect x="25" y="7" width="4" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="6" y="8" width="2" height="1"/><rect x="9" y="8" width="21" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="9" y="9" width="24" height="1"/><rect x="5" y="10" width="30" height="1"/><rect x="7" y="11" width="26" height="1"/><rect x="6" y="12" width="27" height="1"/><rect x="6" y="13" width="27" height="1"/><rect x="6" y="14" width="27" height="1"/><rect x="6" y="15" width="28" height="1"/><rect x="5" y="16" width="30" height="1"/><rect x="5" y="17" width="30" height="1"/><rect x="5" y="18" width="5" height="1"/><rect x="12" y="18" width="3" height="1"/><rect x="16" y="18" width="8" height="1"/><rect x="25" y="18" width="3" height="1"/><rect x="30" y="18" width="5" height="1"/><rect x="5" y="19" width="5" height="1"/><rect x="12" y="19" width="3" height="1"/><rect x="16" y="19" width="8" height="1"/><rect x="25" y="19" width="2" height="1"/><rect x="30" y="19" width="5" height="1"/><rect x="0" y="20" width="10" height="1"/><rect x="12" y="20" width="3" height="1"/><rect x="16" y="20" width="8" height="1"/><rect x="25" y="20" width="2" height="1"/><rect x="29" y="20" width="10" height="1"/><rect x="4" y="21" width="7" height="1"/><rect x="14" y="21" width="11" height="1"/><rect x="28" y="21" width="7" height="1"/><rect x="5" y="22" width="13" height="1"/><rect x="21" y="22" width="14" height="1"/><rect x="2" y="23" width="17" height="1"/><rect x="21" y="23" width="16" height="1"/><rect x="0" y="24" width="2" height="1"/><rect x="6" y="24" width="27" height="1"/><rect x="38" y="24" width="1" height="1"/><rect x="6" y="25" width="28" height="1"/><rect x="5" y="26" width="30" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="7" y="27" width="25" height="1"/><rect x="34" y="27" width="2" height="1"/><rect x="3" y="28" width="2" height="1"/><rect x="9" y="28" width="21" height="1"/><rect x="35" y="28" width="1" height="1"/><rect x="10" y="29" width="19" height="1"/><rect x="10" y="30" width="19" height="1"/><rect x="9" y="31" width="6" height="1"/><rect x="18" y="31" width="3" height="1"/><rect x="24" y="31" width="6" height="1"/><rect x="9" y="32" width="6" height="1"/><rect x="19" y="32" width="1" height="1"/><rect x="25" y="32" width="6" height="1"/><rect x="9" y="33" width="6" height="1"/><rect x="25" y="33" width="6" height="1"/><rect x="9" y="34" width="6" height="1"/><rect x="24" y="34" width="7" height="1"/><rect x="8" y="35" width="8" height="1"/><rect x="23" y="35" width="9" height="1"/><rect x="8" y="36" width="9" height="1"/><rect x="22" y="36" width="11" height="1"/><rect x="8" y="37" width="10" height="1"/><rect x="21" y="37" width="12" height="1"/><rect x="8" y="38" width="25" height="1"/><rect x="8" y="39" width="25" height="1"/><rect x="8" y="40" width="25" height="1"/><rect x="7" y="41" width="26" height="1"/><rect x="6" y="42" width="29" height="1"/><rect x="6" y="43" width="29" height="1"/><rect x="4" y="44" width="32" height="1"/><rect x="4" y="45" width="6" height="1"/><rect x="11" y="45" width="26" height="1"/><rect x="4" y="46" width="6" height="1"/><rect x="11" y="46" width="18" height="1"/><rect x="31" y="46" width="6" height="1"/><rect x="4" y="47" width="6" height="1"/><rect x="11" y="47" width="9" height="1"/><rect x="21" y="47" width="8" height="1"/><rect x="31" y="47" width="6" height="1"/><rect x="4" y="48" width="6" height="1"/><rect x="11" y="48" width="9" height="1"/><rect x="21" y="48" width="8" height="1"/><rect x="31" y="48" width="6" height="1"/><rect x="4" y="49" width="7" height="1"/><rect x="12" y="49" width="8" height="1"/><rect x="21" y="49" width="8" height="1"/><rect x="30" y="49" width="7" height="1"/><rect x="4" y="50" width="7" height="1"/><rect x="12" y="50" width="8" height="1"/><rect x="21" y="50" width="8" height="1"/><rect x="30" y="50" width="7" height="1"/><rect x="4" y="51" width="7" height="1"/><rect x="12" y="51" width="8" height="1"/><rect x="21" y="51" width="8" height="1"/><rect x="30" y="51" width="7" height="1"/><rect x="6" y="52" width="6" height="1"/><rect x="14" y="52" width="6" height="1"/><rect x="21" y="52" width="6" height="1"/><rect x="29" y="52" width="9" height="1"/><rect x="6" y="53" width="6" height="1"/><rect x="14" y="53" width="6" height="1"/><rect x="21" y="53" width="6" height="1"/><rect x="29" y="53" width="9" height="1"/><rect x="7" y="54" width="5" height="1"/><rect x="14" y="54" width="6" height="1"/><rect x="21" y="54" width="6" height="1"/><rect x="29" y="54" width="9" height="1"/><rect x="8" y="55" width="4" height="1"/><rect x="15" y="55" width="5" height="1"/><rect x="21" y="55" width="5" height="1"/><rect x="29" y="55" width="9" height="1"/><rect x="7" y="56" width="5" height="1"/><rect x="14" y="56" width="6" height="1"/><rect x="21" y="56" width="6" height="1"/><rect x="29" y="56" width="9" height="1"/><rect x="7" y="57" width="4" height="1"/><rect x="12" y="57" width="8" height="1"/><rect x="21" y="57" width="14" height="1"/><rect x="8" y="58" width="2" height="1"/><rect x="11" y="58" width="9" height="1"/><rect x="21" y="58" width="12" height="1"/><rect x="11" y="59" width="2" height="1"/><rect x="14" y="59" width="3" height="1"/><rect x="18" y="59" width="2" height="1"/><rect x="21" y="59" width="8" height="1"/><rect x="11" y="60" width="2" height="1"/><rect x="14" y="60" width="3" height="1"/><rect x="18" y="60" width="2" height="1"/><rect x="21" y="60" width="2" height="1"/><rect x="24" y="60" width="3" height="1"/><rect x="28" y="60" width="1" height="1"/><rect x="12" y="61" width="7" height="1"/><rect x="22" y="61" width="7" height="1"/></g><g class="tail tail-a"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="tail tail-b" transform="translate(0,-2)"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="lids" style="fill:currentColor"><rect x="10" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="28" y="18" width="1" height="1"/><rect x="29" y="18" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="28" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/></g></svg>
   <svg class="cat-night" viewBox="0 -12 51 74" width="128" height="186" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><g class="pixel-body"><rect x="6" y="0" width="2" height="1"/><rect x="32" y="0" width="1" height="1"/><rect x="6" y="1" width="4" height="1"/><rect x="30" y="1" width="3" height="1"/><rect x="6" y="2" width="5" height="1"/><rect x="29" y="2" width="4" height="1"/><rect x="6" y="3" width="6" height="1"/><rect x="29" y="3" width="4" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="9" y="4" width="3" height="1"/><rect x="27" y="4" width="4" height="1"/><rect x="32" y="4" width="1" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="9" y="5" width="5" height="1"/><rect x="26" y="5" width="5" height="1"/><rect x="32" y="5" width="1" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="10" y="6" width="5" height="1"/><rect x="25" y="6" width="6" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="10" y="7" width="5" height="1"/><rect x="16" y="7" width="8" height="1"/><rect x="25" y="7" width="4" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="6" y="8" width="2" height="1"/><rect x="9" y="8" width="21" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="9" y="9" width="24" height="1"/><rect x="5" y="10" width="30" height="1"/><rect x="7" y="11" width="26" height="1"/><rect x="6" y="12" width="27" height="1"/><rect x="6" y="13" width="27" height="1"/><rect x="6" y="14" width="27" height="1"/><rect x="6" y="15" width="28" height="1"/><rect x="5" y="16" width="30" height="1"/><rect x="5" y="17" width="30" height="1"/><rect x="5" y="18" width="5" height="1"/><rect x="12" y="18" width="3" height="1"/><rect x="16" y="18" width="8" height="1"/><rect x="25" y="18" width="3" height="1"/><rect x="30" y="18" width="5" height="1"/><rect x="5" y="19" width="5" height="1"/><rect x="12" y="19" width="3" height="1"/><rect x="16" y="19" width="8" height="1"/><rect x="25" y="19" width="2" height="1"/><rect x="30" y="19" width="5" height="1"/><rect x="0" y="20" width="10" height="1"/><rect x="12" y="20" width="3" height="1"/><rect x="16" y="20" width="8" height="1"/><rect x="25" y="20" width="2" height="1"/><rect x="29" y="20" width="10" height="1"/><rect x="4" y="21" width="7" height="1"/><rect x="14" y="21" width="11" height="1"/><rect x="28" y="21" width="7" height="1"/><rect x="5" y="22" width="13" height="1"/><rect x="21" y="22" width="14" height="1"/><rect x="2" y="23" width="17" height="1"/><rect x="21" y="23" width="16" height="1"/><rect x="0" y="24" width="2" height="1"/><rect x="6" y="24" width="27" height="1"/><rect x="38" y="24" width="1" height="1"/><rect x="6" y="25" width="28" height="1"/><rect x="5" y="26" width="30" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="7" y="27" width="25" height="1"/><rect x="34" y="27" width="2" height="1"/><rect x="3" y="28" width="2" height="1"/><rect x="9" y="28" width="21" height="1"/><rect x="35" y="28" width="1" height="1"/><rect x="10" y="29" width="19" height="1"/><rect x="10" y="30" width="19" height="1"/><rect x="9" y="31" width="6" height="1"/><rect x="18" y="31" width="3" height="1"/><rect x="24" y="31" width="6" height="1"/><rect x="9" y="32" width="6" height="1"/><rect x="19" y="32" width="1" height="1"/><rect x="25" y="32" width="6" height="1"/><rect x="9" y="33" width="6" height="1"/><rect x="25" y="33" width="6" height="1"/><rect x="9" y="34" width="6" height="1"/><rect x="24" y="34" width="7" height="1"/><rect x="8" y="35" width="8" height="1"/><rect x="23" y="35" width="9" height="1"/><rect x="8" y="36" width="9" height="1"/><rect x="22" y="36" width="11" height="1"/><rect x="8" y="37" width="10" height="1"/><rect x="21" y="37" width="12" height="1"/><rect x="8" y="38" width="25" height="1"/><rect x="8" y="39" width="25" height="1"/><rect x="8" y="40" width="25" height="1"/><rect x="7" y="41" width="26" height="1"/><rect x="6" y="42" width="29" height="1"/><rect x="6" y="43" width="29" height="1"/><rect x="4" y="44" width="32" height="1"/><rect x="4" y="45" width="6" height="1"/><rect x="11" y="45" width="26" height="1"/><rect x="4" y="46" width="6" height="1"/><rect x="11" y="46" width="18" height="1"/><rect x="31" y="46" width="6" height="1"/><rect x="4" y="47" width="6" height="1"/><rect x="11" y="47" width="9" height="1"/><rect x="21" y="47" width="8" height="1"/><rect x="31" y="47" width="6" height="1"/><rect x="4" y="48" width="6" height="1"/><rect x="11" y="48" width="9" height="1"/><rect x="21" y="48" width="8" height="1"/><rect x="31" y="48" width="6" height="1"/><rect x="4" y="49" width="7" height="1"/><rect x="12" y="49" width="8" height="1"/><rect x="21" y="49" width="8" height="1"/><rect x="30" y="49" width="7" height="1"/><rect x="4" y="50" width="7" height="1"/><rect x="12" y="50" width="8" height="1"/><rect x="21" y="50" width="8" height="1"/><rect x="30" y="50" width="7" height="1"/><rect x="4" y="51" width="7" height="1"/><rect x="12" y="51" width="8" height="1"/><rect x="21" y="51" width="8" height="1"/><rect x="30" y="51" width="7" height="1"/><rect x="6" y="52" width="6" height="1"/><rect x="14" y="52" width="6" height="1"/><rect x="21" y="52" width="6" height="1"/><rect x="29" y="52" width="9" height="1"/><rect x="6" y="53" width="6" height="1"/><rect x="14" y="53" width="6" height="1"/><rect x="21" y="53" width="6" height="1"/><rect x="29" y="53" width="9" height="1"/><rect x="7" y="54" width="5" height="1"/><rect x="14" y="54" width="6" height="1"/><rect x="21" y="54" width="6" height="1"/><rect x="29" y="54" width="9" height="1"/><rect x="8" y="55" width="4" height="1"/><rect x="15" y="55" width="5" height="1"/><rect x="21" y="55" width="5" height="1"/><rect x="29" y="55" width="9" height="1"/><rect x="7" y="56" width="5" height="1"/><rect x="14" y="56" width="6" height="1"/><rect x="21" y="56" width="6" height="1"/><rect x="29" y="56" width="9" height="1"/><rect x="7" y="57" width="4" height="1"/><rect x="12" y="57" width="8" height="1"/><rect x="21" y="57" width="14" height="1"/><rect x="8" y="58" width="2" height="1"/><rect x="11" y="58" width="9" height="1"/><rect x="21" y="58" width="12" height="1"/><rect x="11" y="59" width="2" height="1"/><rect x="14" y="59" width="3" height="1"/><rect x="18" y="59" width="2" height="1"/><rect x="21" y="59" width="8" height="1"/><rect x="11" y="60" width="2" height="1"/><rect x="14" y="60" width="3" height="1"/><rect x="18" y="60" width="2" height="1"/><rect x="21" y="60" width="2" height="1"/><rect x="24" y="60" width="3" height="1"/><rect x="28" y="60" width="1" height="1"/><rect x="12" y="61" width="7" height="1"/><rect x="22" y="61" width="7" height="1"/></g><g class="tail"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="lids" style="fill:currentColor"><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="28" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/></g><text class="zz" x="36" y="-2" font-size="4" font-family="var(--font)">z</text><text class="zz z2" x="39" y="-5" font-size="5" font-family="var(--font)">Z</text><text class="zz z3" x="42" y="-9" font-size="6" font-family="var(--font)">Z</text></svg>
@@ -157,6 +243,34 @@
       }
     });
   })();
+</script>
+
+<script>
+  var HR = {"dept": ["Sales", "Human Resources", "Research & Development"], "drate": [20.63, 19.05, 13.84], "roles": ["Sales Representative", "Laboratory Technician", "Human Resources", "Sales Executive", "Research Scientist", "Manufacturing Director", "Healthcare Representative", "Manager", "Research Director"], "rrate": [39.76, 23.94, 23.08, 17.48, 16.1, 6.9, 6.87, 4.9, 2.5], "ot": ["Overtime", "No overtime"], "otrate": [30.53, 10.44], "wlb": ["1 \u00b7 Bad", "2 \u00b7 Good", "3 \u00b7 Better", "4 \u00b7 Best"], "wlbrate": [31.25, 16.86, 14.22, 17.65], "avg": 16.12};
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function drawCharts() {
+    if (!window.Highcharts) return;
+    var text = cssv('--text'), muted = cssv('--muted'), border = cssv('--border'), accent = cssv('--accent');
+    var bad = '#ef4444', warn = '#f59e0b', good = '#22c55e';
+    Highcharts.setOptions({ chart: { backgroundColor: 'transparent', style: { fontFamily: cssv('--font') } },
+      title: { text: null }, credits: { enabled: false }, exporting: { enabled: false }, legend: { enabled: false },
+      xAxis: { labels: { style: { color: muted } }, lineColor: border, tickColor: border },
+      yAxis: { labels: { style: { color: muted } }, gridLineColor: border, title: { text: 'Attrition %', style: { color: muted } } },
+      tooltip: { valueSuffix: '%', backgroundColor: cssv('--surface'), style: { color: text }, borderColor: border },
+      plotOptions: { series: { borderWidth: 0, borderRadius: 4, dataLabels: { enabled: true, format: '{y}%', style: { color: text, textOutline: 'none', fontWeight: 'normal' } } } } });
+    var avgLine = { value: HR.avg, color: accent, dashStyle: 'Dash', width: 2, zIndex: 5, label: { text: 'Company avg 16.12%', style: { color: accent } } };
+    function col(v) { return v >= 25 ? bad : (v > HR.avg ? warn : good); }
+    function draw(id, type, cats, vals) {
+      Highcharts.chart(id, { chart: { type: type }, xAxis: { categories: cats }, yAxis: { plotLines: [avgLine] },
+        series: [{ name: 'Attrition', data: vals.map(function (v) { return { y: v, color: col(v) }; }) }] });
+    }
+    draw('chRoles', 'bar', HR.roles, HR.rrate);
+    draw('chOT', 'column', HR.ot, HR.otrate);
+    draw('chDept', 'column', HR.dept, HR.drate);
+    draw('chWLB', 'column', HR.wlb, HR.wlbrate);
+  }
+  drawCharts();
+  document.getElementById('themeToggle').addEventListener('click', function () { setTimeout(drawCharts, 50); });
 </script>
 </body>
 </html>
