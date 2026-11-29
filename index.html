@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kathiresan Senthilkumar · Portfolio</title>
+<style>
+  :root, html[data-theme="dark"] {
+    --bg: #0f1419;
+    --surface: #1a212b;
+    --text: #e6eaf0;
+    --muted: #9aa4b2;
+    --border: #2b3440;
+    --accent: #60a5fa;
+    --font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  }
+  html[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #f5f6f8;
+    --text: #1d2430;
+    --muted: #5d6675;
+    --border: #dfe3ea;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border); z-index: 1; }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  nav .brand { font-weight: 700; color: var(--text); }
+  nav ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; }
+  nav a { color: var(--muted); font-size: 14px; }
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h1 { font-size: 40px; margin: 0 0 8px; line-height: 1.2; }
+  h2 { font-size: 24px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  .role { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
+  .lead { color: var(--muted); max-width: 680px; margin: 0 0 20px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #0f1419; font-weight: 600; margin: 0 8px 8px 0; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card p { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
+  .card ul { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+  .role-entry { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 20px; }
+  .role-entry ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .role-entry li { margin-bottom: 4px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; }
+  .skills li { padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-size: 14px; }
+  footer { padding: 24px 0; color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 640px) { nav ul { display: none; } h1 { font-size: 30px; } }
+
+  body { transition: background-color .4s ease, color .4s ease; }
+  .theme-toggle { position: fixed; bottom: 16px; right: 16px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 18px; cursor: pointer; }
+  .cat-zone { height: auto; min-height: 0; margin-top: 16px; border-top: 1px dashed var(--border); display: flex; align-items: flex-end; justify-content: center; color: var(--text); }
+  .cat-day, .cat-night { display: none; overflow: visible; }
+  html[data-theme="light"] .cat-day { display: block; }
+  html[data-theme="dark"] .cat-night { display: block; }
+  .cat-day .tail { transform-box: view-box; transform-origin: 19px 18px; animation: wave 1.8s ease-in-out infinite; }
+  .cat-day .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  .cat-night .zz { fill: var(--accent); font-weight: 700; font-family: var(--font); opacity: 0; animation: floaty 3s ease-in infinite; }
+  .cat-night .zz.z2 { animation-delay: 1s; }
+  .cat-night .zz.z3 { animation-delay: 2s; }
+  @keyframes wave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  @keyframes floaty { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -26px); } }
+  @media (prefers-reduced-motion: reduce) { .cat-day .tail, .cat-day .eyes, .cat-night .zz { animation: none; } .cat-night .zz { opacity: 1; } }
+
+  .cat-zone { position: relative; cursor: pointer; user-select: none; }
+  .bubble { position: absolute; top: 6px; left: calc(50% + 40px); background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 13px; padding: 4px 10px; border-radius: 12px; opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
+  .bubble.show { opacity: 1; transform: translateY(0); }
+  .cat-day.happy .tail { animation-duration: .6s; }
+  .cat-day.happy { animation: hop .5s ease-out; }
+  .cat-night.awake .zz { display: none; }
+  .cat-night.purr { animation: purr .25s ease-in-out 4; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-18px); } }
+  @keyframes purr { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .cat-day .eyes rect, .cat-night .eyes rect { fill: var(--bg); }
+  .cat-day .tail, .cat-day .pixel-body, .cat-night .pixel-body { fill: currentColor; }
+  .cat-day, .cat-day * { overflow: visible; }
+  .cat-day { margin-right: 24px; }
+
+  .cat-day .lids { opacity: 0; animation: blinkop 4s infinite; }
+  @keyframes blinkop { 0%, 92%, 100% { opacity: 0; } 95% { opacity: 1; } }
+  .cat-day .tail { transform-box: view-box; transform-origin: 38px 44px; }
+  @media (prefers-reduced-motion: reduce) { .cat-day .lids { animation: none; opacity: 0; } }
+  .cat-zone { padding: 12px 0 0; overflow: hidden; }
+
+  .cat-day .tail { animation: none; transform: none; }
+  .cat-day .tail.tail-a { animation: frameA .9s linear infinite; }
+  .cat-day .tail.tail-b { animation: frameB .9s linear infinite; opacity: 0; }
+  @keyframes frameA { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes frameB { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .cat-day .tail.tail-a { animation: none; opacity: 1; } .cat-day .tail.tail-b { display: none; } }
+</style>
+</head>
+<body>
+<button id="themeToggle" class="theme-toggle" aria-label="Switch light or dark theme">☀️</button>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">Kathiresan Senthilkumar</span>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header>
+  <section>
+    <div class="wrap">
+      <h1>Kathiresan Senthilkumar</h1>
+      <p class="role">Data Quality &amp; Analytics Reporting</p>
+      <p class="lead">Data-oriented professional who validates datasets, resolves data quality issues, and turns them into clear reporting for stakeholders.</p>
+      <a class="btn" href="#projects">View projects</a>
+      <a class="btn ghost" href="#contact">Get in touch</a>
+    </div>
+  </section>
+</header>
+
+<main>
+  <section id="about">
+    <div class="wrap">
+      <h2>About</h2>
+      <p class="lead">Three years at Amazon in data quality operations and analytics reporting. I prepare and validate structured datasets, investigate data quality issues, and publish weekly audit dashboards using SQL, Excel, and Amazon QuickSight. Alongside that work, I built three end-to-end portfolio projects covering validation, reconciliation, and BI reporting with MySQL, Power BI, and Looker Studio.</p>
+      <p class="meta">Open to relocation: Hyderabad · Bengaluru · Chennai · Pune</p>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap">
+      <h2>Experience</h2>
+      <p class="meta" style="margin-bottom:20px"><strong>Amazon</strong> · Nov 2023 – Present</p>
+
+      <div class="role-entry">
+        <h3>GO-AI Quality Associate · Data Quality &amp; Analytics Reporting</h3>
+        <p class="meta">Dec 2024 – Feb 2026</p>
+        <ul>
+          <li>Selected via internal interview to support data quality audit reporting across GO-AI annotation workflows.</li>
+          <li>Extracted weekly operational data with SQL to support audit analysis and reporting.</li>
+          <li>Prepared and transformed raw data in Excel into stakeholder-ready datasets for weekly reporting.</li>
+          <li>Built and published weekly Amazon QuickSight dashboards on audit findings, quality trends, and issue resolution for operations teams.</li>
+          <li>Tracked and documented data exceptions and resolutions, and communicated findings to team leads and management.</li>
+        </ul>
+      </div>
+
+      <div class="role-entry">
+        <h3>ML Data Operations Associate</h3>
+        <p class="meta">May 2024 – Dec 2024 &amp; Feb 2026 – Present</p>
+        <ul>
+          <li>Annotate and review large volumes of video and image data to create ground truth datasets for ML model training.</li>
+          <li>Maintain accuracy and quality standards while meeting daily productivity and quality targets.</li>
+          <li>Follow strict data compliance and confidentiality requirements when handling ML training data at scale.</li>
+        </ul>
+      </div>
+
+      <div class="role-entry">
+        <h3>GO-AI Associate</h3>
+        <p class="meta">Nov 2023 – May 2024</p>
+        <ul>
+          <li>Performed structured data annotation and quality checks on ML training datasets. Converted to regular full-time in May 2024.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Credit Risk Analysis</h3>
+          <div class="tags" style="margin-bottom:10px"><span>MySQL</span><span>Excel</span><span>Power BI</span></div>
+          <ul>
+            <li>Analysed 100,514 loan records across 8 SQL sections.</li>
+            <li>Ran an independent re-performance audit that found data integrity issues affecting reported portfolio figures.</li>
+            <li>Validated the default rate of 39.13% for the high-risk borrower profile, 73% above the portfolio average, and built an executive Power BI dashboard.</li>
+          </ul>
+          <a href="projects/credit_risk_analysis.html">Case study →</a> &nbsp;·&nbsp; <a href="https://github.com/Star-P1atinum/CREDIT-RISK-ANALYSIS-END-TO-END" target="_blank">GitHub →</a>
+        </article>
+
+        <article class="card">
+          <h3>HR People Analytics: Attrition</h3>
+          <div class="tags" style="margin-bottom:10px"><span>MySQL</span><span>Python</span><span>Looker Studio</span></div>
+          <ul>
+            <li>Ran a 12-section SQL data quality review of 1,470 employee records, covering null, range, and consistency checks.</li>
+            <li>Built a Python EDA notebook with 5 business-question visualisations.</li>
+            <li>Deployed an interactive Looker Studio dashboard with a live Department filter.</li>
+          </ul>
+          <a href="projects/hr_people_analytics.html">Case study →</a>
+          &nbsp;·&nbsp;
+          <a href="https://lookerstudio.google.com/reporting/8bbcbd77-d7c5-4005-b396-5d2cd52b7c80" target="_blank">Dashboard →</a>
+        </article>
+
+        <article class="card">
+          <h3>Superstore Global Sales: EDA</h3>
+          <div class="tags" style="margin-bottom:10px"><span>MySQL</span><span>Excel</span></div>
+          <ul>
+            <li>Analysed 51,290 rows of global retail data across 8 structured SQL queries.</li>
+            <li>Identified $627K in profit lost to discount-driven sales, and APAC as the highest-margin region (36%).</li>
+            <li>Delivered a colour-coded Excel findings report with 5 business recommendations.</li>
+          </ul>
+          <a href="projects/superstore_sales_eda.html">Case study →</a> &nbsp;·&nbsp; <a href="https://github.com/Star-P1atinum/SUPERSTORE-GLOBAL-SALES---EXPLORATORY-DATA-ANALYSIS" target="_blank">GitHub →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2>Skills</h2>
+      <p class="meta" style="margin-bottom:12px">Data quality &amp; reporting</p>
+      <ul class="skills">
+        <li>Data Validation</li><li>Reconciliation</li><li>Quality Checks</li><li>Issue Resolution</li><li>Data Preparation</li><li>Ad Hoc Reporting</li>
+      </ul>
+      <p class="meta" style="margin-bottom:12px">Tools &amp; languages</p>
+      <ul class="skills">
+        <li>SQL</li><li>Python (Pandas, Matplotlib, Seaborn)</li><li>MS Excel</li><li>Amazon QuickSight</li><li>Power BI</li><li>Looker Studio</li><li>MySQL</li><li>Databricks</li><li>Git / GitHub</li>
+      </ul>
+      <h3 style="margin-top:24px">Certifications &amp; education</h3>
+      <ul class="skills">
+        <li>Google Data Analytics Professional Certificate (in progress)</li>
+        <li>Databricks Fundamentals &amp; Data Engineering Track</li>
+        <li>Google IT Automation with Python</li>
+        <li>B.Tech, Biotechnology · Sri Shakthi Institute of Engineering and Technology, Coimbatore (2021)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <p class="lead">Open to data preparation and reporting roles where accuracy and quality are the core focus.</p>
+      <a class="btn" href="mailto:kathir.nsmb@gmail.com">Email me</a>
+      <a class="btn ghost" href="https://linkedin.com/in/kathiresansenthilkumar" target="_blank">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/Star-P1atinum" target="_blank">GitHub</a>
+    </div>
+  </section>
+</main>
+
+<div class="cat-zone" aria-hidden="true">
+  <svg class="cat-day" viewBox="0 0 51 62" width="128" height="156" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><g class="pixel-body"><rect x="6" y="0" width="2" height="1"/><rect x="32" y="0" width="1" height="1"/><rect x="6" y="1" width="4" height="1"/><rect x="30" y="1" width="3" height="1"/><rect x="6" y="2" width="5" height="1"/><rect x="29" y="2" width="4" height="1"/><rect x="6" y="3" width="6" height="1"/><rect x="29" y="3" width="4" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="9" y="4" width="3" height="1"/><rect x="27" y="4" width="4" height="1"/><rect x="32" y="4" width="1" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="9" y="5" width="5" height="1"/><rect x="26" y="5" width="5" height="1"/><rect x="32" y="5" width="1" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="10" y="6" width="5" height="1"/><rect x="25" y="6" width="6" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="10" y="7" width="5" height="1"/><rect x="16" y="7" width="8" height="1"/><rect x="25" y="7" width="4" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="6" y="8" width="2" height="1"/><rect x="9" y="8" width="21" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="9" y="9" width="24" height="1"/><rect x="5" y="10" width="30" height="1"/><rect x="7" y="11" width="26" height="1"/><rect x="6" y="12" width="27" height="1"/><rect x="6" y="13" width="27" height="1"/><rect x="6" y="14" width="27" height="1"/><rect x="6" y="15" width="28" height="1"/><rect x="5" y="16" width="30" height="1"/><rect x="5" y="17" width="30" height="1"/><rect x="5" y="18" width="5" height="1"/><rect x="12" y="18" width="3" height="1"/><rect x="16" y="18" width="8" height="1"/><rect x="25" y="18" width="3" height="1"/><rect x="30" y="18" width="5" height="1"/><rect x="5" y="19" width="5" height="1"/><rect x="12" y="19" width="3" height="1"/><rect x="16" y="19" width="8" height="1"/><rect x="25" y="19" width="2" height="1"/><rect x="30" y="19" width="5" height="1"/><rect x="0" y="20" width="10" height="1"/><rect x="12" y="20" width="3" height="1"/><rect x="16" y="20" width="8" height="1"/><rect x="25" y="20" width="2" height="1"/><rect x="29" y="20" width="10" height="1"/><rect x="4" y="21" width="7" height="1"/><rect x="14" y="21" width="11" height="1"/><rect x="28" y="21" width="7" height="1"/><rect x="5" y="22" width="13" height="1"/><rect x="21" y="22" width="14" height="1"/><rect x="2" y="23" width="17" height="1"/><rect x="21" y="23" width="16" height="1"/><rect x="0" y="24" width="2" height="1"/><rect x="6" y="24" width="27" height="1"/><rect x="38" y="24" width="1" height="1"/><rect x="6" y="25" width="28" height="1"/><rect x="5" y="26" width="30" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="7" y="27" width="25" height="1"/><rect x="34" y="27" width="2" height="1"/><rect x="3" y="28" width="2" height="1"/><rect x="9" y="28" width="21" height="1"/><rect x="35" y="28" width="1" height="1"/><rect x="10" y="29" width="19" height="1"/><rect x="10" y="30" width="19" height="1"/><rect x="9" y="31" width="6" height="1"/><rect x="18" y="31" width="3" height="1"/><rect x="24" y="31" width="6" height="1"/><rect x="9" y="32" width="6" height="1"/><rect x="19" y="32" width="1" height="1"/><rect x="25" y="32" width="6" height="1"/><rect x="9" y="33" width="6" height="1"/><rect x="25" y="33" width="6" height="1"/><rect x="9" y="34" width="6" height="1"/><rect x="24" y="34" width="7" height="1"/><rect x="8" y="35" width="8" height="1"/><rect x="23" y="35" width="9" height="1"/><rect x="8" y="36" width="9" height="1"/><rect x="22" y="36" width="11" height="1"/><rect x="8" y="37" width="10" height="1"/><rect x="21" y="37" width="12" height="1"/><rect x="8" y="38" width="25" height="1"/><rect x="8" y="39" width="25" height="1"/><rect x="8" y="40" width="25" height="1"/><rect x="7" y="41" width="26" height="1"/><rect x="6" y="42" width="29" height="1"/><rect x="6" y="43" width="29" height="1"/><rect x="4" y="44" width="32" height="1"/><rect x="4" y="45" width="6" height="1"/><rect x="11" y="45" width="26" height="1"/><rect x="4" y="46" width="6" height="1"/><rect x="11" y="46" width="18" height="1"/><rect x="31" y="46" width="6" height="1"/><rect x="4" y="47" width="6" height="1"/><rect x="11" y="47" width="9" height="1"/><rect x="21" y="47" width="8" height="1"/><rect x="31" y="47" width="6" height="1"/><rect x="4" y="48" width="6" height="1"/><rect x="11" y="48" width="9" height="1"/><rect x="21" y="48" width="8" height="1"/><rect x="31" y="48" width="6" height="1"/><rect x="4" y="49" width="7" height="1"/><rect x="12" y="49" width="8" height="1"/><rect x="21" y="49" width="8" height="1"/><rect x="30" y="49" width="7" height="1"/><rect x="4" y="50" width="7" height="1"/><rect x="12" y="50" width="8" height="1"/><rect x="21" y="50" width="8" height="1"/><rect x="30" y="50" width="7" height="1"/><rect x="4" y="51" width="7" height="1"/><rect x="12" y="51" width="8" height="1"/><rect x="21" y="51" width="8" height="1"/><rect x="30" y="51" width="7" height="1"/><rect x="6" y="52" width="6" height="1"/><rect x="14" y="52" width="6" height="1"/><rect x="21" y="52" width="6" height="1"/><rect x="29" y="52" width="9" height="1"/><rect x="6" y="53" width="6" height="1"/><rect x="14" y="53" width="6" height="1"/><rect x="21" y="53" width="6" height="1"/><rect x="29" y="53" width="9" height="1"/><rect x="7" y="54" width="5" height="1"/><rect x="14" y="54" width="6" height="1"/><rect x="21" y="54" width="6" height="1"/><rect x="29" y="54" width="9" height="1"/><rect x="8" y="55" width="4" height="1"/><rect x="15" y="55" width="5" height="1"/><rect x="21" y="55" width="5" height="1"/><rect x="29" y="55" width="9" height="1"/><rect x="7" y="56" width="5" height="1"/><rect x="14" y="56" width="6" height="1"/><rect x="21" y="56" width="6" height="1"/><rect x="29" y="56" width="9" height="1"/><rect x="7" y="57" width="4" height="1"/><rect x="12" y="57" width="8" height="1"/><rect x="21" y="57" width="14" height="1"/><rect x="8" y="58" width="2" height="1"/><rect x="11" y="58" width="9" height="1"/><rect x="21" y="58" width="12" height="1"/><rect x="11" y="59" width="2" height="1"/><rect x="14" y="59" width="3" height="1"/><rect x="18" y="59" width="2" height="1"/><rect x="21" y="59" width="8" height="1"/><rect x="11" y="60" width="2" height="1"/><rect x="14" y="60" width="3" height="1"/><rect x="18" y="60" width="2" height="1"/><rect x="21" y="60" width="2" height="1"/><rect x="24" y="60" width="3" height="1"/><rect x="28" y="60" width="1" height="1"/><rect x="12" y="61" width="7" height="1"/><rect x="22" y="61" width="7" height="1"/></g><g class="tail tail-a"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="tail tail-b" transform="translate(0,-2)"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="lids" style="fill:currentColor"><rect x="10" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="28" y="18" width="1" height="1"/><rect x="29" y="18" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="28" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/></g></svg>
+  <svg class="cat-night" viewBox="0 -12 51 74" width="128" height="186" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><g class="pixel-body"><rect x="6" y="0" width="2" height="1"/><rect x="32" y="0" width="1" height="1"/><rect x="6" y="1" width="4" height="1"/><rect x="30" y="1" width="3" height="1"/><rect x="6" y="2" width="5" height="1"/><rect x="29" y="2" width="4" height="1"/><rect x="6" y="3" width="6" height="1"/><rect x="29" y="3" width="4" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="9" y="4" width="3" height="1"/><rect x="27" y="4" width="4" height="1"/><rect x="32" y="4" width="1" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="9" y="5" width="5" height="1"/><rect x="26" y="5" width="5" height="1"/><rect x="32" y="5" width="1" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="10" y="6" width="5" height="1"/><rect x="25" y="6" width="6" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="10" y="7" width="5" height="1"/><rect x="16" y="7" width="8" height="1"/><rect x="25" y="7" width="4" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="6" y="8" width="2" height="1"/><rect x="9" y="8" width="21" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="9" y="9" width="24" height="1"/><rect x="5" y="10" width="30" height="1"/><rect x="7" y="11" width="26" height="1"/><rect x="6" y="12" width="27" height="1"/><rect x="6" y="13" width="27" height="1"/><rect x="6" y="14" width="27" height="1"/><rect x="6" y="15" width="28" height="1"/><rect x="5" y="16" width="30" height="1"/><rect x="5" y="17" width="30" height="1"/><rect x="5" y="18" width="5" height="1"/><rect x="12" y="18" width="3" height="1"/><rect x="16" y="18" width="8" height="1"/><rect x="25" y="18" width="3" height="1"/><rect x="30" y="18" width="5" height="1"/><rect x="5" y="19" width="5" height="1"/><rect x="12" y="19" width="3" height="1"/><rect x="16" y="19" width="8" height="1"/><rect x="25" y="19" width="2" height="1"/><rect x="30" y="19" width="5" height="1"/><rect x="0" y="20" width="10" height="1"/><rect x="12" y="20" width="3" height="1"/><rect x="16" y="20" width="8" height="1"/><rect x="25" y="20" width="2" height="1"/><rect x="29" y="20" width="10" height="1"/><rect x="4" y="21" width="7" height="1"/><rect x="14" y="21" width="11" height="1"/><rect x="28" y="21" width="7" height="1"/><rect x="5" y="22" width="13" height="1"/><rect x="21" y="22" width="14" height="1"/><rect x="2" y="23" width="17" height="1"/><rect x="21" y="23" width="16" height="1"/><rect x="0" y="24" width="2" height="1"/><rect x="6" y="24" width="27" height="1"/><rect x="38" y="24" width="1" height="1"/><rect x="6" y="25" width="28" height="1"/><rect x="5" y="26" width="30" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="7" y="27" width="25" height="1"/><rect x="34" y="27" width="2" height="1"/><rect x="3" y="28" width="2" height="1"/><rect x="9" y="28" width="21" height="1"/><rect x="35" y="28" width="1" height="1"/><rect x="10" y="29" width="19" height="1"/><rect x="10" y="30" width="19" height="1"/><rect x="9" y="31" width="6" height="1"/><rect x="18" y="31" width="3" height="1"/><rect x="24" y="31" width="6" height="1"/><rect x="9" y="32" width="6" height="1"/><rect x="19" y="32" width="1" height="1"/><rect x="25" y="32" width="6" height="1"/><rect x="9" y="33" width="6" height="1"/><rect x="25" y="33" width="6" height="1"/><rect x="9" y="34" width="6" height="1"/><rect x="24" y="34" width="7" height="1"/><rect x="8" y="35" width="8" height="1"/><rect x="23" y="35" width="9" height="1"/><rect x="8" y="36" width="9" height="1"/><rect x="22" y="36" width="11" height="1"/><rect x="8" y="37" width="10" height="1"/><rect x="21" y="37" width="12" height="1"/><rect x="8" y="38" width="25" height="1"/><rect x="8" y="39" width="25" height="1"/><rect x="8" y="40" width="25" height="1"/><rect x="7" y="41" width="26" height="1"/><rect x="6" y="42" width="29" height="1"/><rect x="6" y="43" width="29" height="1"/><rect x="4" y="44" width="32" height="1"/><rect x="4" y="45" width="6" height="1"/><rect x="11" y="45" width="26" height="1"/><rect x="4" y="46" width="6" height="1"/><rect x="11" y="46" width="18" height="1"/><rect x="31" y="46" width="6" height="1"/><rect x="4" y="47" width="6" height="1"/><rect x="11" y="47" width="9" height="1"/><rect x="21" y="47" width="8" height="1"/><rect x="31" y="47" width="6" height="1"/><rect x="4" y="48" width="6" height="1"/><rect x="11" y="48" width="9" height="1"/><rect x="21" y="48" width="8" height="1"/><rect x="31" y="48" width="6" height="1"/><rect x="4" y="49" width="7" height="1"/><rect x="12" y="49" width="8" height="1"/><rect x="21" y="49" width="8" height="1"/><rect x="30" y="49" width="7" height="1"/><rect x="4" y="50" width="7" height="1"/><rect x="12" y="50" width="8" height="1"/><rect x="21" y="50" width="8" height="1"/><rect x="30" y="50" width="7" height="1"/><rect x="4" y="51" width="7" height="1"/><rect x="12" y="51" width="8" height="1"/><rect x="21" y="51" width="8" height="1"/><rect x="30" y="51" width="7" height="1"/><rect x="6" y="52" width="6" height="1"/><rect x="14" y="52" width="6" height="1"/><rect x="21" y="52" width="6" height="1"/><rect x="29" y="52" width="9" height="1"/><rect x="6" y="53" width="6" height="1"/><rect x="14" y="53" width="6" height="1"/><rect x="21" y="53" width="6" height="1"/><rect x="29" y="53" width="9" height="1"/><rect x="7" y="54" width="5" height="1"/><rect x="14" y="54" width="6" height="1"/><rect x="21" y="54" width="6" height="1"/><rect x="29" y="54" width="9" height="1"/><rect x="8" y="55" width="4" height="1"/><rect x="15" y="55" width="5" height="1"/><rect x="21" y="55" width="5" height="1"/><rect x="29" y="55" width="9" height="1"/><rect x="7" y="56" width="5" height="1"/><rect x="14" y="56" width="6" height="1"/><rect x="21" y="56" width="6" height="1"/><rect x="29" y="56" width="9" height="1"/><rect x="7" y="57" width="4" height="1"/><rect x="12" y="57" width="8" height="1"/><rect x="21" y="57" width="14" height="1"/><rect x="8" y="58" width="2" height="1"/><rect x="11" y="58" width="9" height="1"/><rect x="21" y="58" width="12" height="1"/><rect x="11" y="59" width="2" height="1"/><rect x="14" y="59" width="3" height="1"/><rect x="18" y="59" width="2" height="1"/><rect x="21" y="59" width="8" height="1"/><rect x="11" y="60" width="2" height="1"/><rect x="14" y="60" width="3" height="1"/><rect x="18" y="60" width="2" height="1"/><rect x="21" y="60" width="2" height="1"/><rect x="24" y="60" width="3" height="1"/><rect x="28" y="60" width="1" height="1"/><rect x="12" y="61" width="7" height="1"/><rect x="22" y="61" width="7" height="1"/></g><g class="tail"><rect x="44" y="36" width="5" height="1"/><rect x="43" y="37" width="6" height="1"/><rect x="42" y="38" width="7" height="1"/><rect x="42" y="39" width="8" height="1"/><rect x="42" y="40" width="9" height="1"/><rect x="44" y="41" width="7" height="1"/><rect x="45" y="42" width="6" height="1"/><rect x="46" y="43" width="5" height="1"/><rect x="46" y="44" width="5" height="1"/><rect x="46" y="45" width="5" height="1"/><rect x="46" y="46" width="5" height="1"/><rect x="46" y="47" width="5" height="1"/><rect x="45" y="48" width="5" height="1"/><rect x="44" y="49" width="5" height="1"/><rect x="43" y="50" width="6" height="1"/><rect x="41" y="51" width="8" height="1"/><rect x="38" y="52" width="10" height="1"/><rect x="38" y="53" width="10" height="1"/><rect x="38" y="54" width="9" height="1"/><rect x="38" y="55" width="8" height="1"/><rect x="38" y="56" width="4" height="1"/></g><g class="lids" style="fill:currentColor"><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="28" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/></g><text class="zz" x="36" y="-2" font-size="4" font-family="var(--font)">z</text><text class="zz z2" x="39" y="-5" font-size="5" font-family="var(--font)">Z</text><text class="zz z3" x="42" y="-9" font-size="6" font-family="var(--font)">Z</text></svg>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    function sync() { btn.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙'; }
+    btn.addEventListener('click', function () {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      sync();
+    });
+    sync();
+  })();
+</script>
+<footer>© Kathiresan Senthilkumar</footer>
+
+<script>
+  (function () {
+    var zone = document.querySelector('.cat-zone');
+    var day = document.querySelector('.cat-day');
+    var night = document.querySelector('.cat-night');
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    zone.appendChild(bubble);
+    var timer = null;
+    function say(text) {
+      bubble.textContent = text;
+      bubble.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function () { bubble.classList.remove('show'); }, 1600);
+    }
+    zone.addEventListener('click', function () {
+      var isDark = document.documentElement.dataset.theme === 'dark';
+      if (!isDark) {
+        day.classList.remove('happy'); void day.offsetWidth; day.classList.add('happy');
+        setTimeout(function () { day.classList.remove('happy'); }, 1000);
+        say(['Meow!', 'Mrrp?', 'Hi there!'][Math.floor(Math.random() * 3)]);
+      } else {
+        night.classList.add('awake', 'purr');
+        say('Purrr...');
+        setTimeout(function () { night.classList.remove('purr'); }, 1000);
+        setTimeout(function () { night.classList.remove('awake'); }, 4000);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
