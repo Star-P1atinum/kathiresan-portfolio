@@ -102,6 +102,7 @@
   .tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
   .tbl th { color: var(--muted); font-weight: 600; }
   .tbl .bad { color: #ef4444; font-weight: 600; } .tbl .ok { color: #22c55e; font-weight: 600; }
+  .btn-code { display: inline-block; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
@@ -181,24 +182,8 @@
   </ol>
 
   <h2>How I did it</h2>
-  <p>Data quality checks, then seven SQL analysis sections in MySQL and a separate re-performance audit, with results in Excel and a Power BI dashboard. This is the credit-score band query, shortened for display:</p>
-  <pre class="code"><code>SELECT
-    CASE
-        WHEN `Credit Score` &gt;= 580 AND `Credit Score` &lt; 670 THEN 'Fair (580-669)'
-        WHEN `Credit Score` &gt;= 670 AND `Credit Score` &lt; 740 THEN 'Good (670-739)'
-        WHEN `Credit Score` &gt;= 740 AND `Credit Score` &lt; 800 THEN 'Very Good (740-799)'
-        -- Poor and Excellent bands omitted: no records after filtering
-    END AS credit_score_band,
-    COUNT(*) AS total_loans,
-    ROUND(SUM(CASE WHEN `Loan Status` = 'Charged Off' THEN 1 ELSE 0 END)
-          * 100.0 / COUNT(*), 2) AS default_rate_pct,
-    SUM(CASE WHEN `Loan Status` = 'Charged Off'
-             THEN `Current Loan Amount` ELSE 0 END) AS amount_at_risk
-FROM loan_data
-WHERE `Loan Status` IS NOT NULL
-  AND `Credit Score` BETWEEN 300 AND 850
-GROUP BY credit_score_band
-ORDER BY default_rate_pct DESC;</code></pre>
+  <p>Data quality checks first, then seven SQL analysis sections in MySQL and a separate re-performance audit, with the results in Excel and a Power BI dashboard.</p>
+  <p class="links"><a class="btn-code" href="https://github.com/Star-P1atinum/CREDIT-RISK-ANALYSIS-END-TO-END" target="_blank">View the full SQL code on GitHub →</a></p>
 
   <h2>Links</h2>
   <p class="links"><a href="https://github.com/Star-P1atinum/CREDIT-RISK-ANALYSIS-END-TO-END" target="_blank">GitHub repository →</a></p>

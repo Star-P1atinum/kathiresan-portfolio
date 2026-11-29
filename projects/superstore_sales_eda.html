@@ -89,6 +89,7 @@
   .recs li { margin-bottom: 8px; }
   .code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 13px; line-height: 1.5; color: var(--text); }
   h2 + p { color: var(--muted); }
+  .btn-code { display: inline-block; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
@@ -133,20 +134,8 @@
   </ol>
 
   <h2>How I did it</h2>
-  <p>Eight SQL queries in MySQL, each answering one executive question, with results written up in a colour-coded Excel findings report. This is the discount-band query behind the critical finding:</p>
-  <pre class="code"><code>SELECT
-    CASE WHEN discount &gt; 0 AND discount &lt;= 0.20 THEN 'Low'
-         WHEN discount &gt; 0.20 AND discount &lt;= 0.40 THEN 'Medium'
-         WHEN discount &gt; 0.40 THEN 'High'
-         ELSE 'No Discount' END AS discount_band,
-    ROUND(SUM(sales), 2)  AS total_sales,
-    ROUND(SUM(profit), 2) AS total_profit,
-    COUNT(order_id)       AS total_orders,
-    ROUND(SUM(profit) / SUM(sales) * 100, 2) AS profit_margin,
-    ROUND(AVG(discount), 2) AS avg_discount
-FROM superstore_orders
-GROUP BY discount_band
-ORDER BY profit_margin DESC;</code></pre>
+  <p>Eight SQL queries in MySQL, each answering one executive question, with the results written up in a colour-coded Excel findings report.</p>
+  <p class="links"><a class="btn-code" href="https://github.com/Star-P1atinum/SUPERSTORE-GLOBAL-SALES---EXPLORATORY-DATA-ANALYSIS" target="_blank">View the full SQL code on GitHub →</a></p>
 
   <h2>Links</h2>
   <p class="links"><a href="https://github.com/Star-P1atinum/SUPERSTORE-GLOBAL-SALES---EXPLORATORY-DATA-ANALYSIS" target="_blank">GitHub repository →</a></p>
