@@ -82,7 +82,28 @@
   @keyframes frameA { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
   @keyframes frameB { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .cat-day .tail.tail-a { animation: none; opacity: 1; } .cat-day .tail.tail-b { display: none; } }
+
+  .wrap { max-width: 900px; }
+  .chart { height: 320px; margin: 8px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+  .chart.tall { height: 520px; }
+  .recs li { margin-bottom: 8px; }
+  .code { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 13px; line-height: 1.5; color: var(--text); }
+  h2 + p { color: var(--muted); }
+
+  .chart.short { height: 220px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; }
+  .dq { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .dq div { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid #f59e0b; border-radius: 10px; padding: 12px 14px; }
+  .dq strong { display: block; font-size: 20px; }
+  .dq span { font-size: 13px; color: var(--muted); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 12px; }
+  .tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .tbl th { color: var(--muted); font-weight: 600; }
+  .tbl .bad { color: #ef4444; font-weight: 600; } .tbl .ok { color: #22c55e; font-weight: 600; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
 <body>
 <button id="themeToggle" class="theme-toggle" aria-label="Switch light or dark theme">☀️</button>
@@ -90,24 +111,94 @@
   <a class="back" href="../index.html">← Back to portfolio</a>
   <h1>Credit Risk Analysis</h1>
   <div class="tags"><span>MySQL</span><span>Excel</span><span>Power BI</span></div>
-  <p class="summary">An end-to-end review of loan records that included an independent audit of the data and an executive dashboard.</p>
+  <p class="summary">An end-to-end analysis of 100,514 loan records to answer one question: which borrower characteristics predict default, and what does a high-risk borrower look like?</p>
 
   <div class="stat">
-    <div><strong>100,514</strong><span>loan records analysed</span></div>
-    <div><strong>39.13%</strong><span>default rate, high-risk profile</span></div>
-    <div><strong>73%</strong><span>above portfolio average</span></div>
+    <div><strong>22.64%</strong><span>portfolio default rate</span></div>
+    <div><strong>$7.36B</strong><span>amount at risk</span></div>
+    <div><strong>39.13%</strong><span>high-risk profile default rate</span></div>
+    <div><strong>41×</strong><span>portfolio total overstated (found in audit)</span></div>
   </div>
 
-  <h2>What I did</h2>
-  <ul>
-    <li>Analysed 100,514 loan records across 8 SQL sections.</li>
-    <li>Performed an independent re-performance audit, which identified data integrity issues with significant implications for the reported portfolio figures.</li>
-    <li>Validated all default rate findings through reconciliation checks.</li>
-    <li>Built an executive Power BI dashboard summarising the results.</li>
-  </ul>
+  <h2>Executive dashboard</h2>
+  <p>The Power BI dashboard I built to summarise the findings for decision-makers.</p>
+  <img class="shot" src="images/credit_risk_dashboard.png" alt="Credit Risk Analysis executive dashboard in Power BI">
 
-  <h2>Key finding</h2>
-  <p>The default rate for the high-risk borrower profile is 39.13%, 73% above the portfolio average. The reconciliation checks confirmed this figure.</p>
+  <h2>The answer: the high-risk borrower</h2>
+  <p>A borrower taking a <strong>long-term</strong> loan for <strong>small business or business</strong> purposes, who <strong>rents</strong> and has <strong>one or more prior credit problems</strong>, defaults at 39.13%, 73% above the portfolio average.</p>
+  <div class="chart short" id="chProfile"></div>
+
+  <h2>Business loans carry the most risk</h2>
+  <p>Small Business (42.05%) and Business Loans (30.47%) lead. Debt Consolidation dominates by volume, with 78,552 loans and $6.06B at risk. Buy a Car is safest at 16.05%. *Renewable Energy has only 10 loans.</p>
+  <div class="chart tall" id="chPurpose"></div>
+
+  <div class="two">
+    <div>
+      <h2>Term</h2>
+      <p>Long-term loans default 52% more often.</p>
+      <div class="chart" id="chTerm"></div>
+    </div>
+    <div>
+      <h2>Home ownership</h2>
+      <p>Renters default most, mortgage holders least.</p>
+      <div class="chart" id="chHome"></div>
+    </div>
+  </div>
+
+  <h2>Credit score: each band roughly halves risk</h2>
+  <p>Fair borrowers default at 26.93% against 10.77% for Very Good. Recommendation: a minimum approval score of 670. On its own, though, the score is only a moderate predictor: average scores for paid and defaulted loans differ by just 8 points (718 vs 710).</p>
+  <div class="chart" id="chBands"></div>
+
+  <h2>Data quality first</h2>
+  <p>Before analysis I checked every key field and documented each decision.</p>
+  <div class="dq">
+    <div><strong>514</strong><span>fully empty rows removed</span></div>
+    <div><strong>19,154</strong><span>missing credit scores excluded</span></div>
+    <div><strong>4,551</strong><span>scores above 850 excluded</span></div>
+    <div><strong>Income</strong><span>analysis abandoned: max $165M, unreliable</span></div>
+  </div>
+
+  <h2>Independent re-performance audit</h2>
+  <p>I re-checked the reported loan amounts independently and found that 11,484 records (11.48%) held the placeholder value 99,999,999, not a real amount.</p>
+  <table class="tbl">
+    <thead><tr><th>Metric</th><th>Reported</th><th>Re-performed</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Total loan amount</td><td>$1.176T</td><td>$27.6B</td><td class="bad">Overstated 41×</td></tr>
+      <tr><td>Average loan amount</td><td>$11.76M</td><td>$312K</td><td class="bad">Overstated 38×</td></tr>
+      <tr><td>Amount at risk</td><td>$7.36B</td><td>$7.36B</td><td class="ok">Reliable</td></tr>
+      <tr><td>Avg charged-off loan</td><td>$324,975</td><td>$324,975</td><td class="ok">Reliable</td></tr>
+    </tbody>
+  </table>
+  <p>Every placeholder value sits in Fully Paid loans, with none in Charged Off, so all default rates and at-risk figures stand. Recommendation: flag 99,999,999 as invalid before loading, and fix the pipeline that writes it.</p>
+
+  <h2>Recommendations</h2>
+  <ol class="recs">
+    <li><strong>Tighten approvals for the high-risk profile</strong>: require collateral or a co-signer, or decline.</li>
+    <li><strong>Apply stricter criteria to long-term loans</strong>, which default 52% more often.</li>
+    <li><strong>Set a minimum credit score of 670.</strong></li>
+    <li><strong>Fix the loan-amount pipeline</strong> and exclude placeholder values from portfolio reporting.</li>
+    <li><strong>Clean the Home Ownership labels</strong>: merge "HaveMortgage" into "Home Mortgage".</li>
+  </ol>
+
+  <h2>How I did it</h2>
+  <p>Data quality checks, then seven SQL analysis sections in MySQL and a separate re-performance audit, with results in Excel and a Power BI dashboard. This is the credit-score band query, shortened for display:</p>
+  <pre class="code"><code>SELECT
+    CASE
+        WHEN `Credit Score` &gt;= 580 AND `Credit Score` &lt; 670 THEN 'Fair (580-669)'
+        WHEN `Credit Score` &gt;= 670 AND `Credit Score` &lt; 740 THEN 'Good (670-739)'
+        WHEN `Credit Score` &gt;= 740 AND `Credit Score` &lt; 800 THEN 'Very Good (740-799)'
+        -- Poor and Excellent bands omitted: no records after filtering
+    END AS credit_score_band,
+    COUNT(*) AS total_loans,
+    ROUND(SUM(CASE WHEN `Loan Status` = 'Charged Off' THEN 1 ELSE 0 END)
+          * 100.0 / COUNT(*), 2) AS default_rate_pct,
+    SUM(CASE WHEN `Loan Status` = 'Charged Off'
+             THEN `Current Loan Amount` ELSE 0 END) AS amount_at_risk
+FROM loan_data
+WHERE `Loan Status` IS NOT NULL
+  AND `Credit Score` BETWEEN 300 AND 850
+GROUP BY credit_score_band
+ORDER BY default_rate_pct DESC;</code></pre>
 
   <h2>Links</h2>
   <p class="links"><a href="https://github.com/Star-P1atinum/CREDIT-RISK-ANALYSIS-END-TO-END" target="_blank">GitHub repository →</a></p>
@@ -158,6 +249,37 @@
       }
     });
   })();
+</script>
+
+<script>
+  var CR = {"purpose": ["Small Business", "Renewable Energy*", "Business Loan", "Vacation", "Moving", "Medical Bills", "Major Purchase", "Debt Consolidation", "Other", "Buy House", "Take a Trip", "Wedding", "Home Improvements", "Educational", "Buy a Car"], "prate": [42.05, 40.0, 30.47, 28.71, 28.67, 24.67, 23.3, 22.81, 21.82, 20.65, 20.07, 20.0, 19.92, 18.18, 16.05], "terms": ["Long Term", "Short Term"], "trate": [30.1, 19.77], "homes": ["Rent", "Own Home", "Home Mortgage"], "hrate": [25.11, 22.89, 20.47], "bands": ["Fair (580\u2013669)", "Good (670\u2013739)", "Very Good (740\u2013799)"], "brate": [26.93, 17.47, 10.77], "avg": 22.64};
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function drawCharts() {
+    if (!window.Highcharts) return;
+    var text = cssv('--text'), muted = cssv('--muted'), border = cssv('--border'), accent = cssv('--accent');
+    var bad = '#ef4444', warn = '#f59e0b', good = '#22c55e';
+    Highcharts.setOptions({ chart: { backgroundColor: 'transparent', style: { fontFamily: cssv('--font') } },
+      title: { text: null }, credits: { enabled: false }, exporting: { enabled: false }, legend: { enabled: false },
+      xAxis: { labels: { style: { color: muted } }, lineColor: border, tickColor: border },
+      yAxis: { labels: { style: { color: muted } }, gridLineColor: border, title: { text: 'Default rate %', style: { color: muted } } },
+      tooltip: { valueSuffix: '%', backgroundColor: cssv('--surface'), style: { color: text }, borderColor: border },
+      plotOptions: { series: { borderWidth: 0, borderRadius: 4, dataLabels: { enabled: true, format: '{y}%', style: { color: text, textOutline: 'none', fontWeight: 'normal' } } } } });
+    var avgLine = { value: CR.avg, color: accent, dashStyle: 'Dash', width: 2, zIndex: 5,
+      label: { text: 'Portfolio avg 22.64%', style: { color: accent } } };
+    function col(v) { return v >= 30 ? bad : (v > CR.avg ? warn : good); }
+    Highcharts.chart('chProfile', { chart: { type: 'bar' }, xAxis: { categories: ['High-risk profile', 'Portfolio average'] },
+      yAxis: { max: 45 }, series: [{ name: 'Default rate', data: [{ y: 39.13, color: bad }, { y: 22.64, color: accent }] }] });
+    Highcharts.chart('chPurpose', { chart: { type: 'bar' }, xAxis: { categories: CR.purpose },
+      yAxis: { plotLines: [avgLine] }, series: [{ name: 'Default rate', data: CR.prate.map(function (v) { return { y: v, color: col(v) }; }) }] });
+    Highcharts.chart('chTerm', { chart: { type: 'column' }, xAxis: { categories: CR.terms },
+      yAxis: { plotLines: [avgLine] }, series: [{ name: 'Default rate', data: CR.trate.map(function (v) { return { y: v, color: col(v) }; }) }] });
+    Highcharts.chart('chHome', { chart: { type: 'column' }, xAxis: { categories: CR.homes },
+      yAxis: { plotLines: [avgLine] }, series: [{ name: 'Default rate', data: CR.hrate.map(function (v) { return { y: v, color: col(v) }; }) }] });
+    Highcharts.chart('chBands', { chart: { type: 'column' }, xAxis: { categories: CR.bands },
+      yAxis: { plotLines: [avgLine] }, series: [{ name: 'Default rate', data: CR.brate.map(function (v) { return { y: v, color: col(v) }; }) }] });
+  }
+  drawCharts();
+  document.getElementById('themeToggle').addEventListener('click', function () { setTimeout(drawCharts, 50); });
 </script>
 </body>
 </html>
