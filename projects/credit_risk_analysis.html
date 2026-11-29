@@ -103,6 +103,8 @@
   .tbl th { color: var(--muted); font-weight: 600; }
   .tbl .bad { color: #ef4444; font-weight: 600; } .tbl .ok { color: #22c55e; font-weight: 600; }
   .btn-code { display: inline-block; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; }
+  .tblwrap { overflow-x: auto; }
+  @media (max-width: 640px) { h1 { font-size: 26px; } .chart.tall { height: 460px; } .wrap { padding-left: 16px; padding-right: 16px; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
 </head>
@@ -161,7 +163,7 @@
 
   <h2>Independent re-performance audit</h2>
   <p>I re-checked the reported loan amounts independently and found that 11,484 records (11.48%) held the placeholder value 99,999,999, not a real amount.</p>
-  <table class="tbl">
+  <div class="tblwrap"><table class="tbl">
     <thead><tr><th>Metric</th><th>Reported</th><th>Re-performed</th><th>Result</th></tr></thead>
     <tbody>
       <tr><td>Total loan amount</td><td>$1.176T</td><td>$27.6B</td><td class="bad">Overstated 41×</td></tr>
@@ -169,7 +171,7 @@
       <tr><td>Amount at risk</td><td>$7.36B</td><td>$7.36B</td><td class="ok">Reliable</td></tr>
       <tr><td>Avg charged-off loan</td><td>$324,975</td><td>$324,975</td><td class="ok">Reliable</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Every placeholder value sits in Fully Paid loans, with none in Charged Off, so all default rates and at-risk figures stand. Recommendation: flag 99,999,999 as invalid before loading, and fix the pipeline that writes it.</p>
 
   <h2>Recommendations</h2>
