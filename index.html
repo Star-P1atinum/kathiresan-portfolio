@@ -136,9 +136,75 @@
   .badge { position: absolute; left: 10px; bottom: 10px; background: var(--accent); color: var(--bg); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
   @media (prefers-reduced-motion: reduce) { .card, .cover img { transition: none; } .card:hover { transform: none; } .card:hover .cover img { transform: none; } }
   html[data-theme="light"] .btn:not(.ghost) { color: #ffffff; }
+
+  .typer { font-size: 20px; font-weight: 700; margin: -4px 0 16px; min-height: 1.4em; }
+  #typeWord { color: var(--accent); border-right: 2px solid var(--accent); padding-right: 2px; animation: caret .8s steps(1) infinite; }
+  @keyframes caret { 50% { border-color: transparent; } }
+  .ba-card, .journey { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .ba-title { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .ba { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+  .ba > div:not(.ba-arrow) { border-radius: 10px; padding: 14px; text-align: center; }
+  .ba-bad { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.45); }
+  .ba-good { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.45); }
+  .ba small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .ba strong { font-size: 26px; }
+  .ba-bad strong { color: #ef4444; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .ba-good strong { color: #22c55e; }
+  .ba-arrow { font-size: 24px; color: var(--muted); }
+  .ba-note { font-size: 14px; color: var(--muted); margin: 12px 0 8px; }
+  .steps { display: flex; justify-content: space-between; position: relative; margin: 6px 0 4px; }
+  .steps::before { content: ""; position: absolute; top: 9px; left: 10%; right: 10%; height: 3px; background: var(--border); }
+  .steps-fill { position: absolute; top: 9px; left: 10%; height: 3px; width: 0; background: var(--accent); transition: width 1.4s ease; }
+  .step { position: relative; z-index: 1; width: 20%; text-align: center; font-size: 12px; color: var(--muted); }
+  .step i { display: block; width: 18px; height: 18px; margin: 0 auto 6px; border-radius: 4px; background: var(--surface); border: 2px solid var(--border); }
+  .step.done i { background: var(--accent); border-color: var(--accent); }
+  .step.done span { color: var(--text); font-weight: 600; }
+  .step.now i { border-color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent); } }
+  .timeline { position: relative; padding-left: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+  .timeline .role-entry { border-left: none; padding-left: 0; position: relative; }
+  .timeline .role-entry::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+  .tl-item { opacity: 0; transform: translateX(-10px); transition: opacity .6s ease, transform .6s ease; }
+  .tl-item.on { opacity: 1; transform: none; }
+  @media (max-width: 640px) {
+    .ba { grid-template-columns: 1fr; } .ba-arrow { transform: rotate(90deg); text-align: center; }
+    .step span { font-size: 10px; } .typer { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #typeWord, .step.now i { animation: none; } .tl-item { opacity: 1; transform: none; transition: none; } .steps-fill { transition: none; } }
+
+  /* ===== creative layer ===== */
+  html[data-theme="light"] { --bg: #f6f8fc; --surface: #ffffff; --border: #e3e8f2; --accent2: #8b5cf6; --glow1: rgba(37,99,235,.18); --glow2: rgba(139,92,246,.16); --glow3: rgba(245,158,11,.14); --dot: rgba(29,36,48,.07); --tint: rgba(37,99,235,.035); }
+  html[data-theme="dark"] { --accent2: #a78bfa; --glow1: rgba(96,165,250,.14); --glow2: rgba(167,139,250,.12); --glow3: rgba(34,197,94,.08); --dot: rgba(230,234,240,.05); --tint: rgba(96,165,250,.03); }
+  body { background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px; }
+  .bg-blobs { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .bg-blobs span { position: absolute; border-radius: 50%; filter: blur(70px); animation: float 18s ease-in-out infinite alternate; }
+  .bg-blobs .b1 { width: 420px; height: 420px; background: var(--glow1); top: -120px; left: -100px; }
+  .bg-blobs .b2 { width: 380px; height: 380px; background: var(--glow2); top: 30%; right: -140px; animation-duration: 22s; }
+  .bg-blobs .b3 { width: 340px; height: 340px; background: var(--glow3); bottom: -120px; left: 30%; animation-duration: 26s; }
+  @keyframes float { to { transform: translate(60px, 40px) scale(1.1); } }
+  nav { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  main section:nth-of-type(even) { background: var(--tint); }
+  section { border-bottom: none; position: relative; }
+  section + section::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(960px, 90%); height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  header h1 { background: linear-gradient(90deg, var(--text) 30%, var(--accent) 70%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { display: inline-flex; align-items: center; gap: 10px; position: relative; padding-bottom: 8px; }
+  h2::before { content: ""; width: 10px; height: 10px; background: var(--accent); box-shadow: 4px 4px 0 var(--accent2); image-rendering: pixelated; }
+  h2::after { content: ""; position: absolute; left: 20px; bottom: 0; height: 3px; width: 44px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .btn:not(.ghost) { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  html[data-theme="light"] .card, html[data-theme="light"] .skills li, html[data-theme="light"] .ba-card { box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06); }
+  .card { position: relative; }
+  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(135deg, var(--accent), var(--accent2), transparent 60%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .card:hover::after { opacity: 1; }
+  .timeline::before { background: linear-gradient(var(--accent), var(--accent2), transparent); }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .bg-blobs span { animation: none; } .reveal { opacity: 1; transform: none; transition: none; } }
 </style>
 </head>
 <body>
+<div class="bg-blobs" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
 <button id="themeToggle" class="theme-toggle" aria-label="Switch light or dark theme">☀️</button>
 
 <nav>
@@ -161,6 +227,7 @@
       <div>
       <h1>Kathiresan Senthilkumar</h1>
       <p class="role">Data Quality &amp; Analytics Reporting</p>
+      <p class="typer" aria-hidden="true">I <span id="typeWord"></span></p>
       <p class="lead">Data-oriented professional who validates datasets, resolves data quality issues, and turns them into clear reporting for stakeholders.</p>
       <a class="btn" href="#projects">View projects</a>
       <a class="btn ghost" href="#contact">Get in touch</a>
@@ -191,8 +258,9 @@
     <div class="wrap">
       <h2>Experience</h2>
       <p class="meta" style="margin-bottom:20px"><strong>Amazon</strong> · Nov 2023 – Present</p>
+      <div class="timeline">
 
-      <div class="role-entry">
+      <div class="role-entry tl-item">
         <h3>GO-AI Quality Associate · Data Quality &amp; Analytics Reporting</h3>
         <p class="meta">Dec 2024 – Feb 2026</p>
         <ul>
@@ -204,7 +272,7 @@
         </ul>
       </div>
 
-      <div class="role-entry">
+      <div class="role-entry tl-item">
         <h3>ML Data Operations Associate</h3>
         <p class="meta">May 2024 – Dec 2024 &amp; Feb 2026 – Present</p>
         <ul>
@@ -214,12 +282,13 @@
         </ul>
       </div>
 
-      <div class="role-entry">
+      <div class="role-entry tl-item">
         <h3>GO-AI Associate</h3>
         <p class="meta">Nov 2023 – May 2024</p>
         <ul>
           <li>Performed structured data annotation and quality checks on ML training datasets. Converted to regular full-time in May 2024.</li>
         </ul>
+      </div>
       </div>
     </div>
   </section>
@@ -287,6 +356,22 @@
     </div>
   </section>
 
+  <section id="journey">
+    <div class="wrap">
+      <h2>My data engineering journey</h2>
+      <p class="lead">I'm building on my SQL and data quality work to move into data engineering. This tracks my progress through each stage.</p>
+      <div class="journey">
+        <div class="steps"><div class="steps-fill" id="journeyFill"></div>
+          <div class="step done"><i></i><span>SQL &amp; analysis</span></div>
+          <div class="step now"><i></i><span>Python &amp; Docker</span></div>
+          <div class="step"><i></i><span>Airflow pipelines</span></div>
+          <div class="step"><i></i><span>AWS &amp; dbt</span></div>
+          <div class="step"><i></i><span>Spark</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="contact">
     <div class="wrap">
       <h2>Contact</h2>
@@ -343,6 +428,40 @@
         setTimeout(function () { night.classList.remove('purr'); }, 1000);
         setTimeout(function () { night.classList.remove('awake'); }, 4000);
       }
+    });
+  })();
+</script>
+
+<script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var words = ['validate data', 'build dashboards', 'find the hidden errors', 'am learning data engineering'];
+    var el = document.getElementById('typeWord');
+    if (el) {
+      if (reduce) { el.textContent = words[0]; }
+      else {
+        var w = 0, c = 0, del = false;
+        (function tick() {
+          var word = words[w]; c += del ? -1 : 1; el.textContent = word.slice(0, c);
+          var wait = del ? 40 : 85;
+          if (!del && c === word.length) { del = true; wait = 1400; }
+          else if (del && c === 0) { del = false; w = (w + 1) % words.length; wait = 300; }
+          setTimeout(tick, wait);
+        })();
+      }
+    }
+    var JOURNEY_PCT = '22%';
+    var fill = document.getElementById('journeyFill');
+    var items = document.querySelectorAll('.tl-item');
+    function reveal(target, fn) {
+      if (!target) return;
+      if (!('IntersectionObserver' in window)) { fn(); return; }
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { fn(); io.disconnect(); } }); }, { threshold: 0.3 });
+      io.observe(target);
+    }
+    reveal(fill, function () { fill.style.width = JOURNEY_PCT; });
+    items.forEach(function (it, k) {
+      reveal(it, function () { setTimeout(function () { it.classList.add('on'); }, reduce ? 0 : k * 150); });
     });
   })();
 </script>
